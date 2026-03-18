@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SikkaCoin — Rare Coin Auctions India</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9973A;
+    --gold-light: #E8B95A;
+    --gold-pale: #F5E6C5;
+    --dark: #0A0806;
+    --dark2: #14100A;
+    --dark3: #1E1710;
+    --dark4: #2A2018;
+    --surface: #211A0F;
+    --border: rgba(201,151,58,0.18);
+    --border-strong: rgba(201,151,58,0.4);
+    --text: #F0E8D8;
+    --text-muted: #9A8A6A;
+    --text-dim: #6A5A3A;
+    --red: #C94A3A;
+    --green: #3A9A5A;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: rgba(10,8,6,0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted);
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: color 0.2s; cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-btn {
+    padding: 8px 20px; border: 1px solid var(--gold);
+    background: transparent; color: var(--gold);
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .nav-btn:hover { background: var(--gold); color: var(--dark); }
+  .nav-btn.filled { background: var(--gold); color: var(--dark); }
+
+  /* PAGES */
+  .page { display: none; padding-top: 64px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* =================== HERO =================== */
+  #page-home .hero {
+    position: relative; min-height: calc(100vh - 64px);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,151,58,0.08) 0%, transparent 70%);
+  }
+  .hero-circles {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .hero-circle {
+    position: absolute; border-radius: 50%;
+    border: 1px solid var(--border);
+    animation: pulse-ring 6s ease-in-out infinite;
+  }
+  .hero-circle:nth-child(1) { width: 400px; height: 400px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 0s; }
+  .hero-circle:nth-child(2) { width: 600px; height: 600px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1.5s; }
+  .hero-circle:nth-child(3) { width: 800px; height: 800px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 3s; }
+  @keyframes pulse-ring { 0%,100%{opacity:0.3} 50%{opacity:0.7} }
+
+  .hero-content { position: relative; text-align: center; padding: 40px 20px; max-width: 700px; }
+  .hero-badge {
+    display: inline-block; padding: 6px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 100px; font-size: 11px;
+    color: var(--gold); letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 600; line-height: 1.0;
+    color: var(--text);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero-title .gold { color: var(--gold); }
+  .hero-sub {
+    font-size: 16px; color: var(--text-muted); line-height: 1.7;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-actions { display: flex; gap: 16px; justify-content: center; animation: fadeUp 0.8s 0.45s ease both; }
+  .btn-primary {
+    padding: 14px 32px; background: var(--gold); color: var(--dark);
+    border: none; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.25s;
+    border-radius: 2px;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-outline {
+    padding: 14px 32px; background: transparent;
+    border: 1px solid var(--border-strong); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; border-radius: 2px;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .stats-row {
+    display: flex; justify-content: center; gap: 60px;
+    padding: 48px 40px; border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 600; color: var(--gold);
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTION COMMON */
+  .section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; color: var(--gold); letter-spacing: 0.16em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 48px); font-weight: 600; line-height: 1.15;
+    margin-bottom: 48px;
+  }
+
+  /* LIVE AUCTIONS */
+  .auctions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .coin-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: pointer; position: relative;
+  }
+  .coin-card:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+  .coin-img-wrap {
+    position: relative; height: 200px;
+    background: var(--dark3);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .coin-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 3px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; color: var(--gold);
+    background: radial-gradient(circle at 35% 35%, var(--dark4), var(--dark2));
+    box-shadow: 0 0 30px rgba(201,151,58,0.15), inset 0 0 20px rgba(201,151,58,0.05);
+    position: relative; overflow: hidden;
+  }
+  .coin-shine {
+    position: absolute; top: -20px; left: -20px;
+    width: 40px; height: 160px;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,0.06), transparent);
+    transform: rotate(25deg);
+    animation: shine 4s ease-in-out infinite;
+  }
+  @keyframes shine { 0%,100%{left:-20px;opacity:0} 30%{opacity:1} 60%{left:120px;opacity:0} }
+
+  .live-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 2px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-dot { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .verified-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(58,154,90,0.2); border: 1px solid rgba(58,154,90,0.4);
+    color: #5CCA7A; font-size: 10px; padding: 3px 8px; border-radius: 2px;
+  }
+
+  .coin-info { padding: 20px; }
+  .coin-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 600; margin-bottom: 4px;
+  }
+  .coin-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .bid-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; }
+  .bid-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .bid-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 600; color: var(--gold);
+  }
+  .bid-count { font-size: 12px; color: var(--text-muted); }
+  .timer {
+    background: var(--dark3); border: 1px solid var(--border);
+    border-radius: 2px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .timer-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .timer-val { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--text); letter-spacing: 0.04em; }
+  .timer-val.urgent { color: var(--red); }
+  .bid-btn {
+    width: 100%; padding: 11px; background: transparent;
+    border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    transition: all 0.25s; border-radius: 2px;
+  }
+  .bid-btn:hover { background: var(--gold); color: var(--dark); }
+
+  /* =================== AUCTION DETAIL =================== */
+  #page-detail .detail-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding: 60px 40px; max-width: 1100px; margin: 0 auto; }
+  .detail-img-col { position: sticky; top: 84px; height: fit-content; }
+  .detail-coin-big {
+    width: 100%; aspect-ratio: 1; border-radius: 4px;
+    background: var(--dark2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+  .detail-coin-icon {
+    width: 200px; height: 200px; border-radius: 50%;
+    border: 4px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 56px; color: var(--gold);
+    background: radial-gradient(circle at 35% 35%, var(--dark4), var(--dark2));
+    box-shadow: 0 0 60px rgba(201,151,58,0.2);
+  }
+  .thumb-row { display: flex; gap: 10px; }
+  .thumb {
+    width: 70px; height: 70px; border-radius: 2px;
+    background: var(--dark3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: pointer; color: var(--gold);
+    transition: border-color 0.2s;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .thumb:hover, .thumb.active { border-color: var(--gold); }
+
+  .detail-info-col { padding-top: 10px; }
+  .detail-breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; cursor: pointer; }
+  .detail-breadcrumb span { color: var(--gold); }
+  .detail-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 600; margin-bottom: 8px; }
+  .detail-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+  .detail-price-box {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 24px; margin-bottom: 24px;
+  }
+  .current-bid-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .current-bid-val { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; color: var(--gold); }
+  .bid-meta { display: flex; gap: 24px; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+  .big-timer {
+    display: flex; gap: 12px; margin: 20px 0;
+  }
+  .time-block {
+    flex: 1; background: var(--dark3); border: 1px solid var(--border);
+    border-radius: 3px; padding: 12px 8px; text-align: center;
+  }
+  .time-num { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--text); }
+  .time-unit { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+
+  .bid-input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .bid-input {
+    flex: 1; background: var(--dark3); border: 1px solid var(--border-strong);
+    color: var(--text); font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    padding: 12px 16px; border-radius: 2px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .bid-input:focus { border-color: var(--gold); }
+  .bid-now-btn {
+    padding: 12px 28px; background: var(--gold); color: var(--dark);
+    border: none; font-family: 'DM Sans', sans-serif; font-size: 13px;
+    font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; border-radius: 2px; white-space: nowrap;
+  }
+  .bid-now-btn:hover { background: var(--gold-light); }
+  .bid-hint { font-size: 12px; color: var(--text-muted); margin-bottom: 24px; }
+
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .tab {
+    padding: 12px 20px; font-size: 13px; color: var(--text-muted);
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.2s; letter-spacing: 0.04em;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .desc-para { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin-bottom: 16px; }
+  .spec-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .spec-key { color: var(--text-muted); }
+  .spec-val { color: var(--text); font-weight: 500; }
+
+  .bid-history-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .bid-user { display: flex; align-items: center; gap: 10px; }
+  .bid-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--dark4); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: var(--gold);
+  }
+  .bid-amount-small { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gold); }
+  .bid-time { font-size: 11px; color: var(--text-dim); }
+  .bid-winner { background: rgba(201,151,58,0.06); margin: 0 -4px; padding: 12px 4px; border-radius: 2px; }
+
+  /* =================== SELL PAGE =================== */
+  .sell-wrap { max-width: 720px; margin: 0 auto; padding: 60px 40px; }
+  .sell-title { font-family: 'Cormorant Garamond', serif; font-size: 40px; margin-bottom: 8px; }
+  .sell-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 48px; }
+
+  .form-step {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 28px; margin-bottom: 20px;
+    transition: border-color 0.3s;
+  }
+  .form-step:focus-within { border-color: var(--border-strong); }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--gold); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 14px;
+    float: left; margin-right: 14px;
+  }
+  .step-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; margin-bottom: 20px; overflow: hidden; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--dark3);
+    border: 1px solid var(--border); border-radius: 2px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    padding: 10px 14px; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+  .form-select { cursor: pointer; }
+  .form-select option { background: var(--dark2); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border-strong); border-radius: 4px;
+    padding: 40px 20px; text-align: center; cursor: pointer;
+    transition: all 0.3s; background: var(--dark3);
+  }
+  .upload-zone:hover { border-color: var(--gold); background: rgba(201,151,58,0.04); }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; color: var(--gold); }
+  .upload-text { font-size: 13px; color: var(--text-muted); }
+  .upload-text strong { color: var(--gold); }
+
+  .price-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .duration-opt {
+    background: var(--dark3); border: 1px solid var(--border);
+    border-radius: 3px; padding: 12px 16px; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .duration-opt:hover, .duration-opt.selected {
+    border-color: var(--gold); background: rgba(201,151,58,0.06);
+    color: var(--gold);
+  }
+  .duration-opt .dur-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+  .duration-opt .dur-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .submit-btn {
+    width: 100%; padding: 16px; background: var(--gold); color: var(--dark);
+    border: none; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; border-radius: 2px; margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--gold-light); }
+
+  /* =================== HOW IT WORKS =================== */
+  .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .how-card { padding: 32px 24px; border: 1px solid var(--border); border-radius: 4px; position: relative; }
+  .how-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 700;
+    color: rgba(201,151,58,0.08); position: absolute; top: 16px; right: 20px; line-height: 1;
+  }
+  .how-icon { font-size: 28px; margin-bottom: 16px; }
+  .how-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; margin-bottom: 10px; }
+  .how-desc { font-size: 13px; color: var(--text-muted); line-height: 1.8; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 9000;
+    background: var(--dark3); border: 1px solid var(--border-strong);
+    border-radius: 4px; padding: 16px 24px; font-size: 14px;
+    transform: translateY(80px); opacity: 0; transition: all 0.4s cubic-bezier(.34,1.56,.64,1);
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-title { font-weight: 500; color: var(--gold); margin-bottom: 4px; }
+  .toast-msg { font-size: 12px; color: var(--text-muted); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark2); border: 1px solid var(--border-strong);
+    border-radius: 4px; padding: 36px; width: 90%; max-width: 440px;
+    animation: modalIn 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes modalIn { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; margin-bottom: 8px; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+  .modal-close { float: right; cursor: pointer; color: var(--text-muted); font-size: 20px; margin-top: -4px; }
+  .modal-close:hover { color: var(--text); }
+
+  /* SUCCESS */
+  .success-box {
+    text-align: center; padding: 60px 20px;
+  }
+  .success-icon { font-size: 64px; margin-bottom: 20px; }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; margin-bottom: 12px; color: var(--gold); }
+  .success-msg { color: var(--text-muted); font-size: 14px; line-height: 1.7; max-width: 380px; margin: 0 auto 32px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); padding: 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text-dim);
+  }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gold); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .section { padding: 60px 20px; }
+    .hero-actions { flex-direction: column; }
+    .stats-row { gap: 30px; }
+    .how-grid { grid-template-columns: 1fr; }
+    #page-detail .detail-wrap { grid-template-columns: 1fr; padding: 30px 20px; }
+    .detail-img-col { position: static; }
+    .sell-wrap { padding: 40px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .big-timer { gap: 8px; }
+    .time-num { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Sikka<span>Coin</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('home'); scrollTo('.auctions-section')">Live Auctions</a>
+    <a onclick="showPage('sell')">Sell Coin</a>
+    <a onclick="showPage('how')">How It Works</a>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button class="nav-btn" onclick="openModal('login')">Login</button>
+    <button class="nav-btn filled" onclick="showPage('sell')">+ Sell</button>
+  </div>
+</nav>
+
+<!-- ============ HOME PAGE ============ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-circles">
+      <div class="hero-circle"></div>
+      <div class="hero-circle"></div>
+      <div class="hero-circle"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">India's #1 Rare Coin Auction Platform</div>
+      <h1 class="hero-title">Bid on <span class="gold">History.</span><br>Own a Legend.</h1>
+      <p class="hero-sub">Verified rare coins from Mughal era, British India & Republic India. Secure bidding, guaranteed delivery, expert authentication.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('home'); document.querySelector('.auctions-section').scrollIntoView({behavior:'smooth'})">Browse Live Auctions</button>
+        <button class="btn-outline" onclick="showPage('sell')">Sell Your Coin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">Coins Sold</div></div>
+    <div class="stat"><div class="stat-num">₹4.2Cr</div><div class="stat-label">Total Value</div></div>
+    <div class="stat"><div class="stat-num">850+</div><div class="stat-label">Verified Sellers</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Secure Escrow</div></div>
+  </div>
+
+  <div class="section auctions-section">
+    <div class="section-label">Live Right Now</div>
+    <h2 class="section-title">Active Auctions</h2>
+    <div class="auctions-grid" id="auctionsGrid"></div>
+  </div>
+
+  <div class="section" id="how-section">
+    <div class="section-label">Simple Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">01</div>
+        <div class="how-icon">🔍</div>
+        <div class="how-title">Browse & Discover</div>
+        <div class="how-desc">Filter by era, metal, price range. Each coin verified by our expert team before listing.</div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">02</div>
+        <div class="how-icon">🏆</div>
+        <div class="how-title">Place Your Bid</div>
+        <div class="how-desc">Bid securely. Get outbid alerts instantly. Payment held in escrow until you receive the coin.</div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">03</div>
+        <div class="how-icon">📦</div>
+        <div class="how-title">Receive & Confirm</div>
+        <div class="how-desc">Insured delivery. Confirm receipt, then seller gets paid. 7-day authenticity guarantee.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DETAIL PAGE ============ -->
+<div id="page-detail" class="page">
+  <div class="detail-wrap">
+    <div class="detail-img-col">
+      <div class="detail-coin-big">
+        <div class="detail-coin-icon" id="detailCoinIcon">
+          <div class="coin-shine"></div>
+          ₹
+        </div>
+      </div>
+      <div class="thumb-row">
+        <div class="thumb active">₹</div>
+        <div class="thumb" style="font-size:18px">🔍</div>
+        <div class="thumb" style="font-size:18px">📜</div>
+        <div class="thumb" style="font-size:18px">⚖️</div>
+      </div>
+    </div>
+    <div class="detail-info-col">
+      <div class="detail-breadcrumb" onclick="showPage('home')">← <span>Live Auctions</span></div>
+      <div class="live-badge" style="display:inline-flex;position:static;margin-bottom:12px"><div class="live-dot"></div> Live Auction</div>
+      <h1 class="detail-title" id="detailTitle">Queen Victoria Silver Rupee</h1>
+      <p class="detail-sub" id="detailSub">1875 · Calcutta Mint · Silver · 11.66g</p>
+
+      <div class="detail-price-box">
+        <div class="current-bid-label">Current Highest Bid</div>
+        <div class="current-bid-val" id="detailBid">₹12,500</div>
+        <div class="bid-meta">
+          <span id="detailBids">14 bids</span>
+          <span>•</span>
+          <span id="detailSeller">Seller: RajCoins_Mumbai ⭐</span>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Auction Ends In</div>
+      <div class="big-timer" id="bigTimer">
+        <div class="time-block"><div class="time-num" id="dH">02</div><div class="time-unit">Hours</div></div>
+        <div class="time-block"><div class="time-num" id="dM">34</div><div class="time-unit">Mins</div></div>
+        <div class="time-block"><div class="time-num" id="dS">17</div><div class="time-unit">Secs</div></div>
+      </div>
+
+      <div class="bid-input-row">
+        <input class="bid-input" type="number" id="bidInputVal" placeholder="₹13,000" min="12600"/>
+        <button class="bid-now-btn" onclick="placeBid()">Place Bid</button>
+      </div>
+      <div class="bid-hint" id="bidHint">Minimum bid: ₹13,000 (current + ₹500)</div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('desc')">Description</div>
+        <div class="tab" onclick="switchTab('specs')">Specifications</div>
+        <div class="tab" onclick="switchTab('history')">Bid History</div>
+      </div>
+
+      <div class="tab-content active" id="tab-desc">
+        <p class="desc-para" id="detailDesc">A stunning example of the Queen Victoria coinage from British India. This silver rupee bears the laureate bust of Queen Victoria on the obverse and the standard Imperial Indian reverse. Well-circulated with pleasing natural toning.</p>
+        <p class="desc-para">The coin is accompanied by a certificate of authenticity from the Indian Numismatic Society. Ships in a protective capsule via insured courier.</p>
+      </div>
+      <div class="tab-content" id="tab-specs">
+        <div class="spec-row"><span class="spec-key">Era</span><span class="spec-val" id="specEra">British India</span></div>
+        <div class="spec-row"><span class="spec-key">Metal</span><span class="spec-val" id="specMetal">Silver (91.7%)</span></div>
+        <div class="spec-row"><span class="spec-key">Diameter</span><span class="spec-val">30.5mm</span></div>
+        <div class="spec-row"><span class="spec-key">Weight</span><span class="spec-val">11.66g</span></div>
+        <div class="spec-row"><span class="spec-key">Mint</span><span class="spec-val">Calcutta</span></div>
+        <div class="spec-row"><span class="spec-key">Condition</span><span class="spec-val">VF (Very Fine)</span></div>
+        <div class="spec-row"><span class="spec-key">Certified</span><span class="spec-val">Yes — INS Certified</span></div>
+      </div>
+      <div class="tab-content" id="tab-history">
+        <div class="bid-history-row bid-winner">
+          <div class="bid-user"><div class="bid-avatar">RK</div><div><div>RK***2</div><div class="bid-time">2 min ago</div></div></div>
+          <div><div class="bid-amount-small">₹12,500</div><div class="bid-time" style="text-align:right">Highest</div></div>
+        </div>
+        <div class="bid-history-row">
+          <div class="bid-user"><div class="bid-avatar">PS</div><div><div>PS***7</div><div class="bid-time">18 min ago</div></div></div>
+          <div><div class="bid-amount-small">₹12,000</div></div>
+        </div>
+        <div class="bid-history-row">
+          <div class="bid-user"><div class="bid-avatar">AJ</div><div><div>AJ***4</div><div class="bid-time">35 min ago</div></div></div>
+          <div><div class="bid-amount-small">₹11,500</div></div>
+        </div>
+        <div class="bid-history-row">
+          <div class="bid-user"><div class="bid-avatar">MG</div><div><div>MG***1</div><div class="bid-time">1 hr ago</div></div></div>
+          <div><div class="bid-amount-small">₹10,000</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SELL PAGE ============ -->
+<div id="page-sell" class="page">
+  <div class="sell-wrap">
+    <h1 class="sell-title">List Your Coin</h1>
+    <p class="sell-sub">Reach 50,000+ verified collectors. We charge just 8% commission on successful sale — no upfront fees.</p>
+
+    <div class="form-step">
+      <div class="step-num">1</div>
+      <div class="step-title">Coin Information</div>
+      <div class="form-group">
+        <label class="form-label">Coin Name / Title</label>
+        <input class="form-input" type="text" placeholder="e.g. King George V Silver Rupee 1919"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select">
+            <option>British India</option>
+            <option>Mughal Empire</option>
+            <option>Republic India</option>
+            <option>Ancient / Medieval</option>
+            <option>Error Coins</option>
+            <option>Princely States</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year</label>
+          <input class="form-input" type="text" placeholder="e.g. 1919"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Metal</label>
+          <select class="form-select">
+            <option>Silver</option>
+            <option>Gold</option>
+            <option>Copper</option>
+            <option>Bronze</option>
+            <option>Nickel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condition</label>
+          <select class="form-select">
+            <option>Uncirculated (UNC)</option>
+            <option>About Uncirculated (AU)</option>
+            <option>Extremely Fine (EF)</option>
+            <option>Very Fine (VF)</option>
+            <option>Fine (F)</option>
+            <option>Good (G)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" placeholder="Describe the coin's history, special features, any defects, certification details..."></textarea>
+      </div>
+    </div>
+
+    <div class="form-step">
+      <div class="step-num">2</div>
+      <div class="step-title">Upload Photos</div>
+      <div class="upload-zone" onclick="showToast('Upload Ready', 'Photo upload feature — add your actual server here')">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text"><strong>Click to upload</strong> or drag photos here</div>
+        <div class="upload-text" style="margin-top:6px;font-size:11px">Obverse, Reverse, Edge — Min 3 photos required · JPG/PNG · Max 5MB each</div>
+      </div>
+    </div>
+
+    <div class="form-step">
+      <div class="step-num">3</div>
+      <div class="step-title">Pricing & Duration</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Starting Bid (₹)</label>
+          <input class="form-input" type="number" placeholder="e.g. 5000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reserve Price (₹) — Optional</label>
+          <input class="form-input" type="number" placeholder="Min price you'll accept"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Auction Duration</label>
+        <div class="price-options">
+          <div class="duration-opt selected" onclick="selectDur(this)"><div class="dur-val">3</div><div class="dur-label">Days</div></div>
+          <div class="duration-opt" onclick="selectDur(this)"><div class="dur-val">5</div><div class="dur-label">Days</div></div>
+          <div class="duration-opt" onclick="selectDur(this)"><div class="dur-val">7</div><div class="dur-label">Days</div></div>
+          <div class="duration-opt" onclick="selectDur(this)"><div class="dur-val">14</div><div class="dur-label">Days</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-step">
+      <div class="step-num">4</div>
+      <div class="step-title">Your Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" placeholder="As per Aadhaar"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (WhatsApp)</label>
+          <input class="form-input" type="tel" placeholder="+91 98765 43210"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input class="form-input" type="text" placeholder="Mumbai, Delhi, Ahmedabad..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">UPI ID (for receiving payment)</label>
+        <input class="form-input" type="text" placeholder="yourname@upi"/>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitListing()">Submit for Review — Free</button>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:14px">Your coin will be reviewed within 24 hours. Commission: 8% only on successful sale.</p>
+  </div>
+</div>
+
+<!-- ============ HOW IT WORKS PAGE ============ -->
+<div id="page-how" class="page">
+  <div class="section">
+    <div class="section-label">Platform Guide</div>
+    <h2 class="section-title">How SikkaCoin Works</h2>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">01</div><div class="how-icon">🔐</div><div class="how-title">Seller Verification</div><div class="how-desc">Every seller goes through phone + KYC verification. Fake sellers are permanently banned.</div></div>
+      <div class="how-card"><div class="how-num">02</div><div class="how-icon">🔎</div><div class="how-title">Expert Authentication</div><div class="how-desc">Our numismatists review every coin before it goes live. Fakes never reach buyers.</div></div>
+      <div class="how-card"><div class="how-num">03</div><div class="how-icon">⏳</div><div class="how-title">Live Auction</div><div class="how-desc">Real-time bidding with countdown timers. Get instant alerts when you're outbid.</div></div>
+      <div class="how-card"><div class="how-num">04</div><div class="how-icon">💳</div><div class="how-title">Secure Escrow</div><div class="how-desc">Payment is held securely. Seller gets paid only after buyer confirms delivery.</div></div>
+      <div class="how-card"><div class="how-num">05</div><div class="how-icon">📦</div><div class="how-title">Insured Shipping</div><div class="how-desc">All coins shipped with full insurance. Tracking provided at every step.</div></div>
+      <div class="how-card"><div class="how-num">06</div><div class="how-icon">🏆</div><div class="how-title">7-Day Guarantee</div><div class="how-desc">Not satisfied? Return within 7 days for full refund. Zero questions asked.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SikkaCoin</div>
+  <div>© 2025 SikkaCoin. India's trusted rare coin marketplace.</div>
+  <div style="display:flex;gap:20px">
+    <a style="color:var(--text-dim);text-decoration:none;cursor:pointer">Privacy</a>
+    <a style="color:var(--text-dim);text-decoration:none;cursor:pointer">Terms</a>
+    <a style="color:var(--text-dim);text-decoration:none;cursor:pointer">Contact</a>
+  </div>
+</footer>
+
+<!-- MODAL: LOGIN -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <div onclick="closeModal('login')" class="modal-close">✕</div>
+    <div class="modal-title">Welcome Back</div>
+    <div class="modal-sub">Login to bid on rare coins</div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input class="form-input" type="tel" placeholder="+91 98765 43210"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••"/>
+    </div>
+    <button class="submit-btn" style="margin-top:8px" onclick="closeModal('login');showToast('Logged In!','Welcome back to SikkaCoin 🪙')">Login</button>
+    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px">New here? <span style="color:var(--gold);cursor:pointer" onclick="closeModal('login');showPage('sell')">Create free account →</span></p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-msg" id="toastMsg"></div>
+</div>
+
+<script>
+// ======== COIN DATA ========
+const coins = [
+  { id:1, name:'Queen Victoria Silver Rupee', sub:'1875 · Calcutta Mint · Silver', icon:'♛', bid:12500, bids:14, seller:'RajCoins_Mumbai', end: Date.now()+9257000, desc:'A stunning example of Queen Victoria coinage from British India. Silver rupee bearing the laureate bust on obverse. Well-circulated with pleasing natural toning.', era:'British India', metal:'Silver', minNext:500 },
+  { id:2, name:'Mughal Gold Mohur — Akbar', sub:'1572 CE · Agra · 24K Gold', icon:'☽', bid:85000, bids:7, seller:'DelhiAntiques', end: Date.now()+3620000, desc:'Extremely rare Akbar-era gold mohur in excellent condition. Bears the kalima inscription on obverse. Accompanied by full provenance documentation.', era:'Mughal Empire', metal:'Gold', minNext:2500 },
+  { id:3, name:'Republic India ₹1 Error Coin', sub:'1950 · Bombay Mint · Nickel', icon:'①', bid:28000, bids:22, seller:'ErrorCoins_Pune', end: Date.now()+1847000, desc:'Extremely rare double-die error on the inaugural Republic India Rupee. Both Ashoka Pillar and reverse design show clear doubling. Only 3 known examples.', era:'Republic India', metal:'Nickel', minNext:1000 },
+  { id:4, name:'King George V Half Rupee', sub:'1916 · Bombay · Silver', icon:'♔', bid:4200, bids:9, seller:'NumisMate', end: Date.now()+18400000, desc:'Lovely George V Half Rupee from WW1 era. Beautiful original luster with minor cabinet friction. A classic piece for any British India collection.', era:'British India', metal:'Silver', minNext:200 },
+  { id:5, name:'Hyderabad State Gold Ashrafi', sub:'1334 AH · Nizam Issue · Gold', icon:'⬟', bid:62000, bids:11, seller:'PrincelyCoins', end: Date.now()+7200000, desc:'Magnificent Hyderabad State gold ashrafi from the Nizam\'s mint. Remarkable sharpness of strike for this typically softly-struck issue. Rare.', era:'Princely States', metal:'Gold', minNext:2000 },
+  { id:6, name:'Ancient Punch-Marked Silver', sub:'321–185 BCE · Mauryan · Silver', icon:'🜁', bid:9500, bids:5, seller:'HistoryVault', end: Date.now()+31600000, desc:'Authentic Mauryan Empire punch-marked coin. Bears symbols of elephant, hill, and sun. Over 2,300 years old. Comes with archaeologist\'s authentication certificate.', era:'Ancient India', metal:'Silver', minNext:500 },
+];
+
+let currentCoin = coins[0];
+let detailBidVal = 0;
+let detailEndTime = 0;
+let timerInterval = null;
+
+// ======== RENDER CARDS ========
+function renderAuctions() {
+  const grid = document.getElementById('auctionsGrid');
+  grid.innerHTML = coins.map(c => {
+    const left = Math.max(0, c.end - Date.now());
+    const urgent = left < 3600000;
+    const h = Math.floor(left/3600000);
+    const m = Math.floor((left%3600000)/60000);
+    const s = Math.floor((left%60000)/1000);
+    const timeStr = h > 0 ? `${h}h ${m}m` : `${m}m ${String(s).padStart(2,'0')}s`;
+    return `
+    <div class="coin-card" onclick="openDetail(${c.id})">
+      <div class="coin-img-wrap">
+        <div class="live-badge"><div class="live-dot"></div> Live</div>
+        <div class="verified-badge">✓ Verified</div>
+        <div class="coin-circle">${c.icon}<div class="coin-shine"></div></div>
+      </div>
+      <div class="coin-info">
+        <div class="coin-name">${c.name}</div>
+        <div class="coin-meta">${c.sub}</div>
+        <div class="bid-row">
+          <div><div class="bid-label">Current Bid</div><div class="bid-amount">₹${c.bid.toLocaleString('en-IN')}</div></div>
+          <div class="bid-count">${c.bids} bids</div>
+        </div>
+        <div class="timer">
+          <span class="timer-label">Ends in</span>
+          <span class="timer-val ${urgent?'urgent':''}">${timeStr}</span>
+        </div>
+        <button class="bid-btn">Place Bid →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ======== LIVE CARD TIMERS ========
+function updateCardTimers() {
+  const cards = document.querySelectorAll('.timer-val');
+  coins.forEach((c, i) => {
+    if (!cards[i]) return;
+    const left = Math.max(0, c.end - Date.now());
+    const h = Math.floor(left/3600000);
+    const m = Math.floor((left%3600000)/60000);
+    const s = Math.floor((left%60000)/1000);
+    cards[i].textContent = h > 0 ? `${h}h ${m}m` : `${m}m ${String(s).padStart(2,'0')}s`;
+    cards[i].classList.toggle('urgent', left < 3600000);
+  });
+}
+
+// ======== DETAIL PAGE ========
+function openDetail(id) {
+  currentCoin = coins.find(c => c.id === id);
+  detailBidVal = currentCoin.bid;
+  detailEndTime = currentCoin.end;
+
+  document.getElementById('detailTitle').textContent = currentCoin.name;
+  document.getElementById('detailSub').textContent = currentCoin.sub;
+  document.getElementById('detailBid').textContent = '₹' + detailBidVal.toLocaleString('en-IN');
+  document.getElementById('detailBids').textContent = currentCoin.bids + ' bids';
+  document.getElementById('detailSeller').textContent = 'Seller: ' + currentCoin.seller + ' ⭐';
+  document.getElementById('detailDesc').textContent = currentCoin.desc;
+  document.getElementById('detailCoinIcon').innerHTML = currentCoin.icon + '<div class="coin-shine"></div>';
+  document.getElementById('specEra').textContent = currentCoin.era;
+  document.getElementById('specMetal').textContent = currentCoin.metal;
+  document.getElementById('bidInputVal').placeholder = '₹' + (detailBidVal + currentCoin.minNext).toLocaleString('en-IN');
+  document.getElementById('bidInputVal').min = detailBidVal + currentCoin.minNext;
+  document.getElementById('bidHint').textContent = 'Minimum bid: ₹' + (detailBidVal + currentCoin.minNext).toLocaleString('en-IN') + ' (current + ₹' + currentCoin.minNext.toLocaleString('en-IN') + ')';
+
+  if (timerInterval) clearInterval(timerInterval);
+  updateDetailTimer();
+  timerInterval = setInterval(updateDetailTimer, 1000);
+
+  switchTab('desc');
+  showPage('detail');
+  window.scrollTo(0, 0);
+}
+
+function updateDetailTimer() {
+  const left = Math.max(0, detailEndTime - Date.now());
+  const h = Math.floor(left/3600000);
+  const m = Math.floor((left%3600000)/60000);
+  const s = Math.floor((left%60000)/1000);
+  document.getElementById('dH').textContent = String(h).padStart(2,'0');
+  document.getElementById('dM').textContent = String(m).padStart(2,'0');
+  document.getElementById('dS').textContent = String(s).padStart(2,'0');
+  const urgent = left < 3600000;
+  ['dH','dM','dS'].forEach(id => {
+    document.getElementById(id).style.color = urgent ? 'var(--red)' : '';
+  });
+}
+
+function placeBid() {
+  const input = document.getElementById('bidInputVal');
+  const val = parseInt(input.value);
+  const minBid = detailBidVal + currentCoin.minNext;
+  if (!val || val < minBid) {
+    showToast('Bid Too Low', 'Minimum bid is ₹' + minBid.toLocaleString('en-IN'));
+    return;
+  }
+  detailBidVal = val;
+  currentCoin.bid = val;
+  currentCoin.bids++;
+  document.getElementById('detailBid').textContent = '₹' + val.toLocaleString('en-IN');
+  document.getElementById('detailBids').textContent = currentCoin.bids + ' bids';
+  document.getElementById('bidInputVal').value = '';
+  document.getElementById('bidInputVal').placeholder = '₹' + (val + currentCoin.minNext).toLocaleString('en-IN');
+  document.getElementById('bidInputVal').min = val + currentCoin.minNext;
+  document.getElementById('bidHint').textContent = 'Minimum bid: ₹' + (val + currentCoin.minNext).toLocaleString('en-IN') + ' (current + ₹' + currentCoin.minNext.toLocaleString('en-IN') + ')';
+  showToast('Bid Placed! 🎉', 'You\'re the highest bidder at ₹' + val.toLocaleString('en-IN'));
+  renderAuctions();
+}
+
+// ======== TABS ========
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    const tabs = ['desc','specs','history'];
+    el.classList.toggle('active', tabs[i] === t);
+  });
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+}
+
+// ======== PAGE ROUTING ========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name !== 'detail' && timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  window.scrollTo(0, 0);
+}
+
+// ======== MODALS ========
+function openModal(name) { document.getElementById('modal-' + name).classList.add('open'); }
+function closeModal(name) { document.getElementById('modal-' + name).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => el.addEventListener('click', e => { if(e.target === el) el.classList.remove('open'); }));
+
+// ======== TOAST ========
+let toastTimeout;
+function showToast(title, msg) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ======== SELL ========
+function selectDur(el) {
+  document.querySelectorAll('.duration-opt').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function submitListing() {
+  showToast('Listing Submitted! ✓', 'We\'ll review your coin within 24 hours.');
+  setTimeout(() => showPage('home'), 1500);
+}
+
+// ======== HOW PAGE ========
+function scrollTo(sel) { document.querySelector(sel)?.scrollIntoView({behavior:'smooth'}); }
+
+// ======== INIT ========
+renderAuctions();
+setInterval(() => { updateCardTimers(); }, 1000);
+</script>
+</body>
+</html>
